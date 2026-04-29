@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo de Payroll dentro de Humand · Documento del proyecto</title>
+<style>
+  :root {
+    --primary: #5547FF;
+    --primary-dark: #3a2fb8;
+    --primary-soft: #eeeafe;
+    --primary-bg: #f7f5ff;
+    --bg: #ffffff;
+    --bg-soft: #f8f9fb;
+    --bg-muted: #f1f3f7;
+    --text: #1a1d24;
+    --text-secondary: #4a4f5a;
+    --text-muted: #7c8290;
+    --text-soft: #a3a8b2;
+    --border: #e6e8ee;
+    --border-soft: #f0f1f5;
+    --success: #1a8a4e;
+    --success-soft: #e6f4ec;
+    --warning: #b06b00;
+    --warning-soft: #fcf3e0;
+    --danger: #b42318;
+    --danger-soft: #fdebe9;
+    --info: #0c447c;
+    --info-soft: #e6f1fb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg-muted);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    font-size: 14.5px;
+  }
+  .doc {
+    max-width: 920px;
+    margin: 0 auto;
+    background: var(--bg);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+  }
+  .cover {
+    padding: 80px 64px 64px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--primary-bg) 0%, var(--bg) 100%);
+  }
+  .cover-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 48px;
+  }
+  .cover-logo-square {
+    width: 36px; height: 36px;
+    background: #1a1d3a;
+    border-radius: 7px;
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px;
+    letter-spacing: -0.5px;
+  }
+  .cover-logo-text { font-size: 20px; font-weight: 400; }
+  .cover-eyebrow {
+    font-size: 12px; color: var(--primary);
+    text-transform: uppercase; letter-spacing: 0.14em;
+    font-weight: 700; margin-bottom: 16px;
+  }
+  .cover-title {
+    font-size: 44px; font-weight: 700;
+    letter-spacing: -0.025em; line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .cover-title .accent { color: var(--primary); }
+  .cover-subtitle {
+    font-size: 17px; color: var(--text-muted);
+    max-width: 640px; line-height: 1.5;
+    margin-bottom: 48px;
+  }
+  .cover-meta {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px; padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+  .cover-meta-label {
+    color: var(--text-muted); margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    font-size: 10.5px; font-weight: 600;
+  }
+  .cover-meta-value { color: var(--text); font-weight: 600; font-size: 13px;}
+  .toc {
+    padding: 48px 64px; border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+  }
+  .toc-title {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--text-muted);
+    font-weight: 700; margin-bottom: 16px;
+  }
+  .toc-list {
+    list-style: none;
+    counter-reset: toc-item;
+  }
+  .toc-list li {
+    counter-increment: toc-item;
+    padding: 9px 0;
+    border-bottom: 1px dotted var(--border);
+    display: flex; align-items: baseline; gap: 14px;
+    font-size: 14px;
+  }
+  .toc-list li::before {
+    content: counter(toc-item, decimal-leading-zero);
+    color: var(--primary); font-weight: 700;
+    font-size: 13px; font-variant-numeric: tabular-nums;
+  }
+  .toc-list a { color: var(--text); text-decoration: none; font-weight: 500; }
+  .toc-list a:hover { color: var(--primary); }
+  .section { padding: 56px 64px; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+  .section-num {
+    display: inline-block; color: var(--primary);
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.14em; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 30px; font-weight: 700;
+    letter-spacing: -0.02em; line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  .section-subtitle {
+    font-size: 16px; color: var(--text-muted);
+    margin-bottom: 32px; line-height: 1.5;
+    max-width: 720px;
+  }
+  h3 {
+    font-size: 19px; font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-top: 32px; margin-bottom: 12px;
+  }
+  h3:first-child { margin-top: 0; }
+  h4 {
+    font-size: 15px; font-weight: 700;
+    color: var(--text);
+    margin-top: 20px; margin-bottom: 8px;
+  }
+  p { margin-bottom: 14px; color: var(--text-secondary); }
+  p strong { color: var(--text); }
+  ul, ol {
+    margin: 0 0 14px 0;
+    padding-left: 22px;
+    color: var(--text-secondary);
+  }
+  ul li, ol li { margin-bottom: 6px; line-height: 1.55; }
+  ul li strong, ol li strong { color: var(--text); }
+  .card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  .card.primary {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+  .card.primary p, .card.primary ul li,
+  .card.primary p strong, .card.primary ul li strong { color: var(--primary-dark); }
+  .card-title {
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card.primary .card-title { color: var(--primary-dark); }
+  .card-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--primary); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .grid-2 {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px; margin-bottom: 14px;
+  }
+  .grid-3 {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px; margin-bottom: 14px;
+  }
+  .quote {
+    background: var(--primary-soft);
+    border-left: 3px solid var(--primary);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 18px 0;
+    font-size: 15px;
+    color: var(--primary-dark);
+    line-height: 1.5;
+    font-style: italic;
+  }
+  .stat-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px; margin: 20px 0;
+  }
+  .stat-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .stat {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .stat-value {
+    font-size: 26px; font-weight: 700;
+    color: var(--primary); line-height: 1.1;
+    letter-spacing: -0.02em; margin-bottom: 4px;
+  }
+  .stat-value.smaller { font-size: 20px; }
+  .stat-label { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 16px 0; font-size: 13.5px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: var(--bg-soft);
+    text-align: left;
+    padding: 11px 14px;
+    font-size: 12px; color: var(--text);
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-secondary);
+    line-height: 1.5; vertical-align: top;
+  }
+  td strong { color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  td.center { text-align: center; }
+  td.priority {
+    font-weight: 700; text-transform: uppercase;
+    font-size: 11px; letter-spacing: 0.04em;
+    text-align: center; white-space: nowrap;
+  }
+  td.priority.must { color: var(--danger); }
+  td.priority.imp { color: var(--warning); }
+  td.priority.nice { color: var(--text-muted); }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-right: 4px; margin-bottom: 4px;
+  }
+  .pill.primary { background: var(--primary-soft); color: var(--primary-dark); }
+  .pill.gap { background: var(--warning-soft); color: var(--warning); }
+  .pill.success { background: var(--success-soft); color: var(--success); }
+  .pill.danger { background: var(--danger-soft); color: var(--danger); }
+  .check { color: var(--success); font-weight: 700; font-size: 16px; }
+  .cross { color: var(--danger); font-weight: 700; font-size: 16px; }
+  .partial { color: var(--warning); font-weight: 700; font-size: 16px; }
+  .source-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+  }
+  code {
+    background: var(--bg-muted);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--primary-dark);
+  }
+  .process-flow {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 8px; margin: 20px 0;
+  }
+  .process-step {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 8px; text-align: center;
+  }
+  .process-step-num {
+    font-size: 10px; color: var(--primary);
+    font-weight: 700; margin-bottom: 4px;
+  }
+  .process-step-title {
+    font-size: 12px; font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 4px; line-height: 1.2;
+  }
+  .process-step-desc {
+    font-size: 10.5px;
+    color: var(--primary-dark);
+    line-height: 1.3;
+  }
+  section[id] { scroll-margin-top: 20px; }
+  @media print {
+    body { background: white; }
+    .doc { box-shadow: none; max-width: none; }
+    .section { page-break-inside: avoid; padding: 36px 48px; }
+    .cover { page-break-after: always; }
+    .toc { page-break-after: always; }
+  }
+  .footer {
+    padding: 32px 64px;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 720px) {
+    .cover, .toc, .section { padding-left: 28px; padding-right: 28px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .stat-row, .stat-row.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .process-flow { grid-template-columns: repeat(2, 1fr); }
+    .cover-title { font-size: 32px; }
+    .section-title { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="doc">
+
+<!-- ====================================================================== -->
+<!-- COVER -->
+<!-- ====================================================================== -->
+<div class="cover">
+  <div class="cover-logo">
+    <div class="cover-logo-square">hu</div>
+    <div class="cover-logo-text">humand</div>
+  </div>
+  <div class="cover-eyebrow">Challenge · Product Manager</div>
+  <h1 class="cover-title">Módulo de <span class="accent">Payroll</span> dentro de Humand</h1>
+  <p class="cover-subtitle">Documento del proyecto: análisis de mercado, decisiones de producto, definición del MVP, arquitectura, roadmap y métricas. Complementa la presentación oral.</p>
+  <div class="cover-meta">
+    <div>
+      <div class="cover-meta-label">Candidato</div>
+      <div class="cover-meta-value">Esteban Román Calvo</div>
+    </div>
+    <div>
+      <div class="cover-meta-label">Posición</div>
+      <div class="cover-meta-value">Product Manager · Payroll</div>
+    </div>
+    <div>
+      <div class="cover-meta-label">Fecha</div>
+      <div class="cover-meta-value">30 de abril de 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- TOC -->
+<!-- ====================================================================== -->
+<div class="toc">
+  <div class="toc-title">Contenido</div>
+  <ol class="toc-list">
+    <li><a href="#resumen">Resumen ejecutivo</a></li>
+    <li><a href="#decisiones">Decisiones previas y supuestos</a></li>
+    <li><a href="#marco">Marco regulatorio argentino</a></li>
+    <li><a href="#proceso">Proceso de liquidación de sueldos</a></li>
+    <li><a href="#problema">El problema</a></li>
+    <li><a href="#mercado">Mercado y oportunidad</a></li>
+    <li><a href="#competencia">Análisis de competencia</a></li>
+    <li><a href="#mvp">Definición del MVP</a></li>
+    <li><a href="#arquitectura">Arquitectura de producto</a></li>
+    <li><a href="#roadmap">Roadmap y dependencias</a></li>
+    <li><a href="#metricas">Métricas de éxito</a></li>
+    <li><a href="#anexos">Anexos y fuentes</a></li>
+  </ol>
+</div>
+
+<!-- ====================================================================== -->
+<!-- 1 · RESUMEN EJECUTIVO -->
+<!-- ====================================================================== -->
+<section class="section" id="resumen">
+  <div class="section-num">01 · Síntesis del proyecto</div>
+  <h2 class="section-title">Resumen ejecutivo</h2>
+  <p class="section-subtitle">El problema, la apuesta, el MVP y el horizonte temporal en una página.</p>
+
+  <h3>El problema</h3>
+  <p>Toda empresa con empleados en relación de dependencia debe liquidar sueldos. En Argentina, el problema central no es <em>liquidar</em> — el cálculo es lo de menos. El problema es <strong>mantener el sistema que liquida</strong>: 300+ convenios colectivos vigentes, paritarias trimestrales que cambian escalas, retroactivos, múltiples organismos que reciben información en formatos distintos, y un régimen sancionatorio donde un error es infracción regulatoria, no un bug.</p>
+
+  <h3>La apuesta</h3>
+  <p>Humand ya captura aproximadamente el 80% del input que un sistema de payroll necesita: datos del colaborador en Usuarios, asistencia en Control de Asistencia, ausencias en Vacaciones y Permisos. Lo que falta es construir el motor de cálculo que cierra el loop, sumado a las obligaciones legales (F.931, Libro de Sueldos Digital, archivo bancario).</p>
+  <p>Sumar payroll a Humand tiene tres efectos compuestos: <strong>aumenta engagement</strong> con la app (el colaborador entra todos los meses a ver su recibo), <strong>sube switching cost</strong> dramáticamente (cambiar de plataforma de payroll es un proyecto de meses) y <strong>aprovecha el stack existente</strong> (no construimos desde cero, extendemos).</p>
+
+  <h3>Definición del MVP</h3>
+  <p>Mercado argentino, primer release con CCT Comercio 130/75 (el más grande del país, 1,2 M de trabajadores, 19% del empleo privado registrado) más Fuera de Convenio. Vendido a base instalada de Humand como friends &amp; family. Horizonte de 6 meses hasta primer cliente liquidando en producción.</p>
+
+  <h3>Estructura del documento</h3>
+  <p>Este documento está organizado para que pueda leerse de manera independiente o como complemento de la presentación. Las decisiones tomadas se explicitan al inicio (§2) para que todo lo que sigue se apoye en ellas. El marco regulatorio (§3) y el proceso actual (§4) ponen contexto antes de discutir el problema (§5). El análisis de mercado (§6) y de competencia (§7) justifican el ICP. El MVP (§8) y la arquitectura (§9) materializan la propuesta. El roadmap (§10) muestra la viabilidad temporal y las dependencias cross-team. Las métricas (§11) cierran con cómo medimos éxito.</p>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 2 · DECISIONES PREVIAS -->
+<!-- ====================================================================== -->
+<section class="section" id="decisiones">
+  <div class="section-num">02 · Punto de partida</div>
+  <h2 class="section-title">Decisiones previas y supuestos</h2>
+  <p class="section-subtitle">Antes de pensar el producto, tomé estas decisiones. Las explicito porque todo lo que sigue se apoya en ellas. Distingo entre supuestos (lo que asumo sin poder controlar) y decisiones (lo que elegí activamente).</p>
+
+  <h3>Supuestos (lo que asumo)</h3>
+  <p>Estos son los puntos que no controlo pero que doy por ciertos para poder avanzar. Si alguno es incorrecto, parte del análisis se invalida y conviene corregirlos en una primera ronda de validación con leadership.</p>
+  <ul>
+    <li><strong>El módulo de firma electrónica de Humand tiene validez legal</strong> equivalente a la firma ológrafa para efectos del Art. 53 de la LCT y la Resolución 1455/2011.</li>
+    <li><strong>Las empresas valoran centralizar RRHH</strong> en una sola plataforma — la tendencia general LATAM lo confirma (TuRecibo y Buk lo demuestran).</li>
+    <li><strong>Sumar payroll incrementa el engagement con la app</strong> de manera sustantiva — el recibo es una de las pocas cosas que el empleado consulta sí o sí cada mes.</li>
+    <li><strong>Los clientes argentinos de Humand tienen una distribución por CCT no publicada</strong>. Asumo que Comercio tiene presencia importante por el sector retail (Farmacity, Rapanui, sector servicios), pero la distribución exacta requiere validación interna en discovery.</li>
+  </ul>
+
+  <h3>Decisiones (lo que elegí)</h3>
+  <p>Cuatro decisiones-marco. Cada una con criterio explícito.</p>
+
+  <div class="card primary">
+    <div class="card-title"><div class="card-num">1</div>Argentina-first</div>
+    <p><strong>Decisión:</strong> el MVP se construye para el mercado argentino. Multi-país queda agendado para release 2-3.</p>
+    <p><strong>Por qué:</strong> Humand opera en 51 países pero nació en Argentina. La base instalada de clientes argentinos grandes (Swiss Medical, River Plate, Techint, Farmacity, Acindar) es el friends &amp; family natural. Argentina es además el mercado más complejo de LATAM en regulación laboral: 300+ CCTs, paritarias trimestrales, múltiples organismos. <strong>Si construimos un motor que funciona acá, escalar a otros países es agregar reglas — no rediseñar arquitectura.</strong></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-num">2</div>Vender a base instalada de Humand</div>
+    <p><strong>Decisión:</strong> el MVP se vende a clientes existentes de Humand, no a captación de clientes nuevos. Friends &amp; family de 3 a 5 clientes.</p>
+    <p><strong>Por qué:</strong> Humand tiene 1.500 clientes activos. Cero CAC adicional, equipos ya conocidos, feedback honesto, podemos iterar sin presión de ventas. En etapa cero de un producto crítico como payroll, <strong>aprender más rápido importa más que escalar más rápido</strong>.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-num">3</div>Admin web + colaborador mobile</div>
+    <p><strong>Decisión:</strong> la liquidación se opera en desktop (admin.humand.co). El recibo se ve en mobile (Humand App).</p>
+    <p><strong>Por qué:</strong> replica el patrón que Humand ya tiene en producción. El liquidador trabaja con tablas grandes y datos densos — eso se hace en desktop. El empleado consulta una vez al mes — eso se hace en mobile. <strong>No inventamos un patrón nuevo: profundizamos el que ya existe.</strong></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-num">4</div>MVP en 6 meses</div>
+    <p><strong>Decisión:</strong> 180 días desde inicio hasta primer cliente liquidando en producción.</p>
+    <p><strong>Por qué:</strong> menos rompe compliance — payroll requiere maduración antes de liquidar dinero real. Más pierde ventana competitiva (Buk profundiza en AR, otros entran). <strong>La presión temporal fuerza priorización, y eso es bueno.</strong></p>
+  </div>
+
+  <div class="source-note">Datos verificados sobre Humand: 1.500 clientes activos, 1,6 M de usuarios, presencia en 51 países, USD 66 M Serie A. Fuentes: humand.co, El Cronista, Infobae.</div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 3 · MARCO REGULATORIO -->
+<!-- ====================================================================== -->
+<section class="section" id="marco">
+  <div class="section-num">03 · Contexto legal</div>
+  <h2 class="section-title">Marco regulatorio argentino</h2>
+  <p class="section-subtitle">Las cuatro leyes que regulan el ciclo de liquidación + los seis organismos que reciben información. Esto no es burocracia — define qué construye el motor y qué obligaciones legales tiene el módulo.</p>
+
+  <h3>Las cuatro leyes principales</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 30%;">Norma</th>
+        <th>Qué regula</th>
+        <th style="width: 30%;">Impacto en el producto</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Ley de Contrato de Trabajo</strong> (N° 20.744)</td>
+        <td>Marco general de la relación laboral: contratos, jornadas, licencias, indemnizaciones, recibo de sueldo (Art. 138-146).</td>
+        <td>Define los conceptos mínimos que debe contener el recibo + las reglas básicas del cálculo.</td>
+      </tr>
+      <tr>
+        <td><strong>Convenios Colectivos de Trabajo</strong> (CCT, regulados por Ley 14.250)</td>
+        <td>Cada actividad tiene su CCT homologado por Ministerio de Trabajo. Define escalas salariales, presentismo, antigüedad, conceptos específicos.</td>
+        <td><strong>Es el corazón del motor.</strong> El CCT determina cómo se aplican las reglas a cada empleado según su categoría.</td>
+      </tr>
+      <tr>
+        <td><strong>Ley SAC</strong> (N° 23.041)</td>
+        <td>Establece el Sueldo Anual Complementario: aguinaldo en dos cuotas (junio y diciembre), equivalente a la mejor remuneración del semestre dividida 2.</td>
+        <td>Lógica especial de cálculo en junio y diciembre. El motor debe reconocer cuándo aplicar SAC y cómo provisionarlo.</td>
+      </tr>
+      <tr>
+        <td><strong>Ley de Riesgos del Trabajo</strong> (N° 24.557)</td>
+        <td>Regula la cobertura por accidentes y enfermedades profesionales. Obliga a contratar ART y reportarle altas, bajas y remuneraciones.</td>
+        <td>El motor debe calcular y declarar la base imponible para ART. Información se envía a la ART contratada por el cliente.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Organismos que intervienen</h3>
+  <p>El ciclo de liquidación termina con información que va a 6 organismos distintos. Cada uno con su formato, su plazo, su régimen de validación.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">Organismo</th>
+        <th>Qué recibe</th>
+        <th style="width: 26%;">Vía / formato</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>ARCA</strong> (ex AFIP)</td>
+        <td>Declaración mensual de aportes y contribuciones (F.931), Libro de Sueldos Digital (LSD), datos de empleados, deducciones de Ganancias 4ta cat.</td>
+        <td>SiAp / Web Service / Portal</td>
+      </tr>
+      <tr>
+        <td><strong>ANSES</strong></td>
+        <td>Asignaciones familiares, licencias por maternidad/paternidad, datos para jubilación.</td>
+        <td>Mi ANSES Empresas</td>
+      </tr>
+      <tr>
+        <td><strong>Ministerio de Trabajo</strong></td>
+        <td>Homologación de CCTs, fiscalización del cumplimiento.</td>
+        <td>Homologa CCT (no recibe envíos mensuales del cliente)</td>
+      </tr>
+      <tr>
+        <td><strong>Sindicato</strong></td>
+        <td>Cuota sindical retenida al empleado afiliado.</td>
+        <td>Acreditación bancaria + DDJJ</td>
+      </tr>
+      <tr>
+        <td><strong>Obra Social</strong></td>
+        <td>Aportes y contribuciones para cobertura de salud (Ley 23.660).</td>
+        <td>Declaración a la OS o vía Superintendencia</td>
+      </tr>
+      <tr>
+        <td><strong>ART</strong></td>
+        <td>Base imponible de remuneraciones para cálculo de alícuota.</td>
+        <td>Declaración mensual a la ART contratada</td>
+      </tr>
+      <tr>
+        <td><strong>Banco</strong></td>
+        <td>Archivo de acreditación de sueldos (formato propio de cada banco).</td>
+        <td>Home banking empresa</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Documentos legalmente obligatorios del proceso</h3>
+  <ul>
+    <li><strong>Recibo de sueldo firmado:</strong> obligatorio entregar al empleado y conservar firmado por 10 años (Art. 138 LCT). La firma electrónica es válida bajo la Resolución 1455/2011 del Ministerio de Trabajo.</li>
+    <li><strong>F.931 ARCA:</strong> declaración jurada mensual de la nómina y los aportes a la seguridad social. Vencimiento entre días 10 y 14 hábiles del mes siguiente, según terminación de CUIT.</li>
+    <li><strong>Libro de Sueldos Digital:</strong> obligatorio en Argentina. Reemplaza al libro físico del Art. 52 LCT.</li>
+    <li><strong>Archivo bancario:</strong> formato del banco del cliente para acreditación de sueldos.</li>
+  </ul>
+
+  <div class="quote">"En payroll, lo que el motor calcula y lo que el motor presenta a los organismos no son dos cosas distintas. La obligación legal define el output del producto."</div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 4 · PROCESO DE LIQUIDACIÓN -->
+<!-- ====================================================================== -->
+<section class="section" id="proceso">
+  <div class="section-num">04 · Cómo se hace hoy</div>
+  <h2 class="section-title">Proceso de liquidación de sueldos</h2>
+  <p class="section-subtitle">Seis fases secuenciales. Cada una con sus inputs, sus actores y sus puntos de fricción. Sin entender este proceso, no se entiende ni el problema ni la propuesta.</p>
+
+  <div class="process-flow">
+    <div class="process-step">
+      <div class="process-step-num">FASE 1</div>
+      <div class="process-step-title">Captura</div>
+      <div class="process-step-desc">Novedades del mes</div>
+    </div>
+    <div class="process-step">
+      <div class="process-step-num">FASE 2</div>
+      <div class="process-step-title">Carga</div>
+      <div class="process-step-desc">Sistema de nómina</div>
+    </div>
+    <div class="process-step">
+      <div class="process-step-num">FASE 3</div>
+      <div class="process-step-title">Cálculo</div>
+      <div class="process-step-desc">Liquidación</div>
+    </div>
+    <div class="process-step">
+      <div class="process-step-num">FASE 4</div>
+      <div class="process-step-title">Revisión</div>
+      <div class="process-step-desc">Aprobación</div>
+    </div>
+    <div class="process-step">
+      <div class="process-step-num">FASE 5</div>
+      <div class="process-step-title">Distribución</div>
+      <div class="process-step-desc">Recibos y pago</div>
+    </div>
+    <div class="process-step">
+      <div class="process-step-num">FASE 6</div>
+      <div class="process-step-title">Obligaciones</div>
+      <div class="process-step-desc">Organismos</div>
+    </div>
+  </div>
+
+  <h3>Fase 1 · Captura de novedades</h3>
+  <p>RRHH consolida las novedades del mes que afectan la liquidación: días trabajados, ausencias, vacaciones tomadas, licencias, altas y bajas, cambios de categoría, bonos extraordinarios, descuentos especiales. <strong>En la mayoría de las empresas hoy esto vive en planillas de Excel.</strong></p>
+  <p><em>Punto de fricción:</em> los datos viven en sistemas distintos (control horario, RRHH, planillas) y se consolidan manualmente.</p>
+
+  <h3>Fase 2 · Carga al sistema de nómina</h3>
+  <p>El liquidador (interno o tercerizado) carga las novedades en el sistema de nómina (Bejerman, Tango, SAP, propio). Si hubo cambios de paritaria, también actualiza las escalas del CCT correspondiente.</p>
+  <p><em>Punto de fricción:</em> doble carga de datos. Errores de tipeo. Si el sistema de nómina no recibió la actualización de paritaria, calcula con escalas viejas.</p>
+
+  <h3>Fase 3 · Cálculo de la liquidación</h3>
+  <p>El sistema aplica las reglas del CCT a las novedades del empleado. Calcula conceptos remunerativos (sueldo, antigüedad, presentismo, horas extras), no remunerativos (asignaciones, viáticos), aportes (jubilatorio, OS, sindicato), contribuciones patronales, y retenciones impositivas (Impuesto a las Ganancias 4ta categoría con su acumulado anual).</p>
+  <p><em>Punto de fricción:</em> el cálculo es complejo, especialmente Ganancias 4ta cat que depende del acumulado anual y de la información declarada por el empleado en SIRADIG (F.572).</p>
+
+  <h3>Fase 4 · Revisión y aprobación</h3>
+  <p>RRHH revisa los recibos antes de aprobarlos: detectar anomalías (recibos en cero, variaciones grandes vs mes anterior, sueldos por debajo del mínimo), tramitar excepciones (ajustes manuales, reproceso si se detectó error en novedades).</p>
+  <p><em>Punto de fricción:</em> trazabilidad pobre. Si el liquidador detectó un error tarde, hay que reprocesar todo desde la carga. Errores se descubren post-aprobación.</p>
+
+  <h3>Fase 5 · Distribución de recibos y pago</h3>
+  <p>El sistema genera los recibos en PDF, se firman digitalmente, se distribuyen al empleado (carpeta compartida, email, app de recibos como TuRecibo). En paralelo, se genera el archivo bancario con el formato del banco del cliente y se envía a través de su home banking.</p>
+  <p><em>Punto de fricción:</em> el empleado consulta su recibo en una app, RRHH responde por otra. La consulta "¿por qué me descontaron $1.000?" termina en RRHH.</p>
+
+  <h3>Fase 6 · Obligaciones a organismos</h3>
+  <p>Vencimientos legales: F.931 a ARCA (días 10-14 hábiles del mes siguiente), Libro de Sueldos Digital, declaraciones a ART, OS, Sindicato. Multas por presentación tardía o errónea.</p>
+  <p><em>Punto de fricción:</em> formatos distintos por organismo. Si el F.931 es rechazado por ARCA, hay que corregir y reprocesar antes del vencimiento.</p>
+
+  <div class="quote">"El ciclo completo le insume al equipo de RRHH entre 5 y 7 días al mes — casi un cuarto del mes operativo en mantener algo que la empresa ni siquiera vende."</div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 5 · EL PROBLEMA -->
+<!-- ====================================================================== -->
+<section class="section" id="problema">
+  <div class="section-num">05 · Diagnóstico</div>
+  <h2 class="section-title">El problema</h2>
+  <p class="section-subtitle">El problema no es liquidar — el cálculo en sí es lo de menos. El problema está en mantener el sistema que liquida. Tres dimensiones que se suelen ignorar y que suman costo invisible.</p>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title"><div class="card-num">A</div>Complejidad</div>
+      <p style="font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px;">300+ CCTs</p>
+      <p>Cada uno con sus reglas: escalas, presentismo, antigüedad, conceptos específicos. Cada paritaria (3-4 por año) cambia escalas. Cada cambio normativo cambia formatos de presentación. Retroactivos, ajustes, impuesto a las Ganancias.</p>
+      <p><strong>El sistema que liquida tiene que mantenerse al día — o queda inválido.</strong></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-num">B</div>Riesgo legal</div>
+      <p style="font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px;">$$$ multas</p>
+      <p>Por F.931 incorrecto, ART mal calculada, juicios laborales. Un error en la liquidación no es un bug — es <strong>infracción regulatoria</strong>. Multas de ARCA, juicios laborales, devoluciones a empleados.</p>
+      <p><strong>Recuperar la confianza de un cliente al que le calculaste mal es muy caro.</strong></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-num">C</div>Costo de mantener</div>
+      <p style="font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px;">5-7 días/mes</p>
+      <p>De equipo de RRHH dedicado al ciclo de liquidación. Casi un cuarto del mes operativo. Si el sistema cambia, hay que capacitar — Bejerman ofrece cursos pagos de 3 meses para aprender a usarlo.</p>
+      <p><strong>El costo de cambiar es alto, pero el costo de no cambiar también.</strong></p>
+    </div>
+  </div>
+
+  <h3>Cómo lo viven las empresas</h3>
+  <p>Validación cualitativa con la directora de Administración y Finanzas de Industrias Juan F. Secco SA (empresa industrial argentina con varios CCTs aplicables, alto volumen de empleados):</p>
+  <div class="quote">"No me cuesta calcular. Me cuesta mantenerme al día con los cambios. Cada paritaria es un proyecto chico. Cada cambio de ARCA es un dolor. Y si me equivoco, no es que el sistema falla — es que la empresa se expone."</div>
+
+  <p>Esta frase resume el problema: <strong>las empresas pagan por compliance; aguantan UX vieja porque no había opción</strong>. Cuando aparece una opción que no las hace elegir entre las dos cosas, se mueven.</p>
+
+  <div class="source-note">Datos: SIPA 2025 (CCTs vigentes y empleo registrado), ARCA (régimen sancionatorio Ley 11.683 y RG 4003), entrevista cualitativa con directora de Adm. y Finanzas de Industrias Juan F. Secco SA.</div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 6 · MERCADO -->
+<!-- ====================================================================== -->
+<section class="section" id="mercado">
+  <div class="section-num">06 · Mercado y oportunidad</div>
+  <h2 class="section-title">Mercado y oportunidad</h2>
+  <p class="section-subtitle">El mercado argentino tiene una concentración brutal en pocos CCTs. Resolver Comercio cubre el 19% del empleo privado con un solo convenio. Sumando Fuera de Convenio cubrimos cerca del 45% del mercado total.</p>
+
+  <h3>Funnel del mercado argentino</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Capa</th>
+        <th>Cantidad</th>
+        <th>% del empleo privado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Empleados privados registrados (SIPA 2025)</td>
+        <td><strong>≈ 6,2 M</strong></td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>Bajo Convenio Colectivo de Trabajo</td>
+        <td><strong>≈ 5 M</strong></td>
+        <td>75-80%</td>
+      </tr>
+      <tr>
+        <td>En los 5 CCTs más grandes del país</td>
+        <td><strong>≈ 2 M</strong></td>
+        <td>~32%</td>
+      </tr>
+      <tr style="background: var(--primary-soft);">
+        <td><strong>CCT 130/75 · Comercio</strong></td>
+        <td><strong style="color: var(--primary);">≈ 1,2 M</strong></td>
+        <td><strong style="color: var(--primary);">19,4%</strong></td>
+      </tr>
+      <tr>
+        <td>+ Fuera de Convenio (estimado)</td>
+        <td><strong>≈ 1 M</strong></td>
+        <td>~16%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Distribución por CCT</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>CCT / Sindicato</th>
+        <th>Sector</th>
+        <th>% del empleo privado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Comercio (FAECYS · CCT 130/75)</strong></td><td>Comercio, retail, servicios</td><td><strong>19,4%</strong></td></tr>
+      <tr><td>UOCRA</td><td>Construcción</td><td>6,5%</td></tr>
+      <tr><td>UOM</td><td>Metalúrgicos</td><td>3,9%</td></tr>
+      <tr><td>UTHGRA</td><td>Gastronomía y Hotelería</td><td>~3%</td></tr>
+      <tr><td>Camioneros</td><td>Transporte</td><td>~3%</td></tr>
+      <tr><td>Sanidad</td><td>Salud</td><td>~3%</td></tr>
+      <tr><td>300+ CCTs restantes</td><td>Diversos</td><td>~30% (largo cola)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Por qué arrancamos por Comercio + Fuera de convenio</h3>
+  <ul>
+    <li><strong>Volumen:</strong> Comercio es el CCT individual más grande del país. Ningún otro se le acerca. Sumando FC llegamos a ~45% del empleo privado total.</li>
+    <li><strong>Diversidad de conceptos representativa:</strong> Comercio tiene los conceptos típicos de cualquier CCT (básico, antigüedad, presentismo, horas extras, SAC). El motor que construimos es <strong>arquitecturalmente extensible</strong> a otros CCTs — sumar UOM, UTHGRA o UOCRA después es agregar conceptos específicos, no rediseñar el motor.</li>
+    <li><strong>Fuera de Convenio es simple:</strong> los empleados FC no tienen reglas legales de CCT que respetar — el motor solo aplica las reglas que la empresa define. Es el grupo más fácil de modelar y cubre los directivos de cada cliente.</li>
+  </ul>
+
+  <h3>La oportunidad para Humand · tres capas acumulativas</h3>
+
+  <div class="card">
+    <div class="card-title"><div class="card-num">1</div>Engagement con la app</div>
+    <p>Hoy el colaborador entra a Humand para comunicación, vacaciones, encuestas. <strong>Con payroll, entra todos los meses para ver su recibo</strong> — el momento más esperado del mes en la mayoría de los empleos. Mientras está en la app para ver su recibo, ve también el resto de Humand. Engagement de altísima frecuencia y altísima intención.</p>
+  </div>
+
+  <div class="card primary">
+    <div class="card-title"><div class="card-num">2</div>Switching cost para la empresa cliente</div>
+    <p>Cambiar de plataforma de comunicación interna es molesto pero hacedero. <strong>Cambiar de plataforma de payroll es un proyecto de meses</strong>: migración de datos, capacitación de RRHH, recálculo de Ganancias acumuladas, riesgo legal en la transición. El switching cost se multiplica. Una empresa que liquida en Humand no se va.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-num">3</div>El stack ya existe</div>
+    <p>Humand ya captura aproximadamente el 80% del input que un sistema de payroll necesita: Usuarios, Control de Asistencia, Vacaciones y Permisos, Documentos personales, Onboarding, Firma electrónica, API pública. Lo que falta es construir el motor de cálculo que cierra el loop.</p>
+  </div>
+
+  <div class="quote">"Otros sistemas calculan tu liquidación. Humand la deja casi calculada antes de que la pidas."</div>
+
+  <div class="source-note">Fuentes: SIPA 2025 (empleo privado registrado), FAECYS (afiliados Comercio · 1,2 M), CEPA (distribución sectorial), Superintendencia de Servicios de Salud (titulares de obra social como proxy de afiliados sindicales), datos públicos de UOM, UOCRA, Chequeado.</div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 7 · COMPETENCIA -->
+<!-- ====================================================================== -->
+<section class="section" id="competencia">
+  <div class="section-num">07 · Benchmark competitivo</div>
+  <h2 class="section-title">Análisis de competencia</h2>
+  <p class="section-subtitle">El enunciado mencionó al menos seis competidores (Runa, Factorial, Buk, TuRecibo, Gusto, Deel). Profundizo en TuRecibo porque es el más cercano a Humand y nos enseña qué camino NO tomar. Mención breve a los otros al final.</p>
+
+  <h3>TuRecibo · el caso de estudio</h3>
+
+  <div class="stat-row cols-4">
+    <div class="stat">
+      <div class="stat-value">+400 k</div>
+      <div class="stat-label">usuarios activos en LATAM</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">+500</div>
+      <div class="stat-label">empresas clientes</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">2011</div>
+      <div class="stat-label">año fundación · Resolución 1455</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value smaller">Visma</div>
+      <div class="stat-label">grupo dueño (ex Zetech, ex RAET)</div>
+    </div>
+  </div>
+
+  <h4>Quiénes son</h4>
+  <p>TuRecibo es una marca de Visma Enterprise S.A. (anteriormente Zetech, antes RAET Argentina). Empezó en 2011 con la Resolución 1455 del Ministerio de Trabajo que habilitó el recibo digital en Argentina. Hoy es la principal plataforma de despapelización de RRHH en LATAM. Clientes destacados públicos: Mercado Libre, La Caja.</p>
+
+  <h4>Buenas prácticas</h4>
+  <ul>
+    <li><strong>Time-to-market:</strong> tenían recibo digital 10 años antes que la mayoría de competidores.</li>
+    <li><strong>Profundidad documental:</strong> recibo digital, firma, legajo, onboarding, vacaciones y licencias, eForms.</li>
+    <li><strong>App mobile madura:</strong> iOS, Android, biometría, notificaciones, consulta de saldos.</li>
+    <li><strong>Multi-país y multi-empresa:</strong> Argentina, Perú, México, Chile.</li>
+    <li><strong>Implementación rápida:</strong> 10 días hábiles por módulo, ~1 mes para los 3 módulos principales.</li>
+  </ul>
+
+  <h4>Limitaciones</h4>
+  <ul>
+    <li><strong>NO liquida nómina.</strong> TuRecibo recibe los recibos en PDF ya generados externamente. Su producto termina exactamente donde empieza la oportunidad de Humand. Visma SÍ tiene un producto separado de nómina, pero no integrado al stack de TuRecibo.</li>
+    <li><strong>Sin capa de cultura ni comunicación interna.</strong> Es un producto de RRHH puramente administrativo. El empleado entra a firmar, no a engancharse.</li>
+    <li><strong>Crecimiento por adquisición</strong> (Zetech → RAET → Visma): producto fragmentado, no construido como uno integrado.</li>
+    <li><strong>Reseñas mixtas en App Store:</strong> reportes de bugs, problemas de visualización de recibos, descontrol de zoom.</li>
+  </ul>
+
+  <h3>Comparación funcional</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 50%;">Capacidad</th>
+        <th class="center">TuRecibo</th>
+        <th class="center" style="color: var(--primary);">Humand · futuro</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Distribuye recibos digitales</td>
+        <td class="center"><span class="check">✓</span></td>
+        <td class="center"><span class="check">✓</span></td>
+      </tr>
+      <tr>
+        <td>Centraliza experiencia documental del colaborador</td>
+        <td class="center"><span class="check">✓</span></td>
+        <td class="center"><span class="check">✓</span></td>
+      </tr>
+      <tr>
+        <td>Capa de cultura y comunicación interna</td>
+        <td class="center"><span class="cross">✗</span></td>
+        <td class="center"><span class="check">✓</span></td>
+      </tr>
+      <tr style="background: var(--primary-soft);">
+        <td><strong style="color: var(--primary-dark);">Liquida nómina (cálculo)</strong></td>
+        <td class="center"><span class="cross">✗</span></td>
+        <td class="center"><span class="check" style="color: var(--primary);">✓</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Aprendizajes accionables</h3>
+  <ol>
+    <li><strong>Hay mercado claro</strong> para una plataforma que centraliza la experiencia documental del empleado en una app — TuRecibo lo demostró 15 años antes que Humand.</li>
+    <li><strong>Quedarse en "distribución de recibos" sin liquidar es un techo.</strong> TuRecibo lleva 15 años haciendo lo mismo y separó nómina como producto distinto. Humand puede empezar donde TuRecibo termina.</li>
+    <li><strong>El módulo de Documentos personales que ya tiene Humand</strong> es funcionalmente equivalente al producto core de TuRecibo. Sumar payroll convierte a Humand en un producto que TuRecibo no puede competir.</li>
+  </ol>
+
+  <div class="quote">"TuRecibo distribuye recibos. Humand puede generarlos."</div>
+
+  <h3>Otros competidores mencionados en el enunciado</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 18%;">Competidor</th>
+        <th style="width: 22%;">Origen / mercado</th>
+        <th>Por qué no es el benchmark profundo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Runa</strong></td>
+        <td>México</td>
+        <td>Payroll moderno pero enfocado en mercado mexicano. No tiene profundidad de CCTs argentinos.</td>
+      </tr>
+      <tr>
+        <td><strong>Factorial</strong></td>
+        <td>España · global</td>
+        <td>All-in-one HR para PyMEs. UX moderna y API abierta, pero sin nómina argentina seria.</td>
+      </tr>
+      <tr>
+        <td><strong>Buk</strong></td>
+        <td>Chile · LATAM</td>
+        <td>Software integral RRHH + nómina con IA. Entrando recién a AR en 2024-2025.</td>
+      </tr>
+      <tr>
+        <td><strong>Gusto</strong></td>
+        <td>EEUU</td>
+        <td>Payroll para SMBs estadounidenses. No opera en Argentina.</td>
+      </tr>
+      <tr>
+        <td><strong>Deel</strong></td>
+        <td>Global · contratistas</td>
+        <td>Especializado en nómina internacional para contratistas remotos. Enfoque distinto al MVP.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="source-note">Fuentes: latam.visma.com, App Store, Google Play, Visma Community, sitios oficiales de Buk, Factorial, Runa, Gusto, Deel. Conversaciones con referentes del sector.</div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 8 · MVP -->
+<!-- ====================================================================== -->
+<section class="section" id="mvp">
+  <div class="section-num">08 · Definición del producto</div>
+  <h2 class="section-title">Definición del MVP</h2>
+  <p class="section-subtitle">Mercado argentino, primer release con CCT Comercio 130/75 + Fuera de Convenio. Las capacidades del MVP son agnósticas al CCT — sumar otros convenios después es configuración del motor, no rediseño.</p>
+
+  <h3>Capacidades IN MVP</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 30%;">Capacidad</th>
+        <th>Qué hace</th>
+        <th style="width: 16%;">Prioridad</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Datos laborales en Usuarios</strong></td>
+        <td>Adapta el módulo de Usuarios para soportar información adicional del empleado: CCT, categoría, antigüedad, sindicato, centro de costo, datos bancarios, datos fiscales/SIRADIG. Sigue el patrón de pestañas que Humand ya tiene en producción.</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>Captura automática de novedades</strong></td>
+        <td>Integración con módulos existentes: Asistencia (días, horas extras, ausencias), Vacaciones y Permisos (solicitudes aprobadas), Usuarios (altas, bajas, cambios). El cliente no carga novedades — solo revisa excepciones.</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>Motor de cálculo</strong></td>
+        <td>CCT 130/75 administrado por Humand (escalas, presentismo, antigüedad, SAC) + Fuera de convenio configurable por el cliente. Sub-componente impositivo: cálculo de Impuesto a las Ganancias 4ta categoría con acumulado anual.</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>Pantalla de Reglas de cálculo</strong></td>
+        <td>El cliente ve el CCT vigente (solo lectura), configura sus reglas Fuera de Convenio (escalas propias) y sus conceptos custom (bonos, ayuda escolar, adicionales por zona).</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>Dashboard del período</strong></td>
+        <td>Estado del proceso de liquidación. Revisión general de recibos calculados con drill-down: tocar un concepto y ver cómo se calculó.</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>Validaciones automáticas pre-aprobación</strong></td>
+        <td>Recibos en cero, sueldos por debajo del mínimo, variaciones extremas vs mes anterior. Las validaciones bloqueantes son Must; las predictivas avanzadas son Importante.</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>F.931 + archivo bancario</strong></td>
+        <td>Genera F.931 listo para importar en ARCA. Genera archivo bancario en el formato del banco del cliente para acreditación de sueldos.</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>Libro de Sueldos Digital</strong></td>
+        <td>Exporta el LSD obligatorio reemplaza al libro físico de sueldos del Art. 52 LCT.</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>Recibo en mobile (Documentos personales)</strong></td>
+        <td>Persiste el recibo generado en el módulo Documentos personales que ya existe en Humand App. El colaborador no aprende nada nuevo.</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>Histórico inmutable / Auditoría</strong></td>
+        <td>Snapshot por período de las reglas aplicadas en cada liquidación. Necesario para auditorías de ARCA, juicios laborales, recálculo de Ganancias acumuladas.</td>
+        <td class="priority must">1 · Must</td>
+      </tr>
+      <tr>
+        <td><strong>Integración API SIRADIG</strong></td>
+        <td>Vía Web Service de ARCA. Sincronización automática de las deducciones declaradas por el colaborador en F.572.</td>
+        <td class="priority imp">2 · Importante</td>
+      </tr>
+      <tr>
+        <td><strong>Validaciones avanzadas (predictivas)</strong></td>
+        <td>Detección de anomalías por aprendizaje automático sobre histórico, comparación con benchmarks del sector.</td>
+        <td class="priority imp">2 · Importante</td>
+      </tr>
+      <tr>
+        <td><strong>Consultas con Sammy IA sobre el recibo</strong></td>
+        <td>Cuando el colaborador toca un concepto del recibo, Sammy le explica con lenguaje natural cómo se calculó. Aprovecha activo existente de Humand.</td>
+        <td class="priority nice">3 · Nice</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Capacidades OUT MVP (release 2 y 3)</h3>
+  <ul>
+    <li><strong>Otros CCTs</strong> (UOM, UTHGRA, Camioneros, UOCRA) — release 2, mes 7-12. Cubre 35-40% adicional del mercado.</li>
+    <li><strong>Liquidación final por egreso</strong> (indemnizaciones según Art. 245 LCT) — release 2.</li>
+    <li><strong>Configurador visual de CCT</strong> — para que el cliente sume su propio CCT raro sin esperar a Humand. Release 3.</li>
+    <li><strong>Asiento contable e integración con ERP saliente</strong> (SAP, Tango) — release 2.</li>
+    <li><strong>Multi-país</strong> — México año 2 (mercado más grande de habla hispana), Chile año 3.</li>
+    <li><strong>Configurador masivo de conceptos custom complejos</strong> (bonos por venta, comisiones por objetivos) — release 2.</li>
+    <li><strong>Multimoneda</strong> — release 3.</li>
+  </ul>
+
+  <h3>Criterio de priorización</h3>
+  <p>Las decisiones de Must vs Importante están justificadas en compliance legal y operativo. Si el módulo no presenta F.931, no genera recibo persistido y no tiene auditoría, <strong>no puede salir a producción — son obligaciones del empleador, no decisiones de producto</strong>. Lo Importante son features que reducen fricción pero no bloquean el lanzamiento.</p>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 9 · ARQUITECTURA -->
+<!-- ====================================================================== -->
+<section class="section" id="arquitectura">
+  <div class="section-num">09 · Cómo lo construimos</div>
+  <h2 class="section-title">Arquitectura de producto</h2>
+  <p class="section-subtitle">Tres capas claras. Lo que reusamos de Humand (módulos en producción), lo que construimos (servicios nuevos), y lo que va a sistemas externos.</p>
+
+  <h3>Lo que reusamos de Humand · módulos en producción</h3>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4 style="margin-top:0;">Inputs al motor</h4>
+      <ul>
+        <li><strong>Usuarios:</strong> datos del colaborador (CCT, categoría, antigüedad, sindicato, centro de costo, cuenta bancaria).</li>
+        <li><strong>Control de Asistencia:</strong> días trabajados, horas extras (50% / 100%), ausencias.</li>
+        <li><strong>Vacaciones y Permisos:</strong> solicitudes aprobadas, licencias (médica, paternidad, etc.).</li>
+        <li><strong>Onboarding:</strong> datos del alta del empleado para incorporación al ciclo de liquidación.</li>
+        <li><strong>Reloj checador:</strong> presentismo (cuando aplica al CCT).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0;">Outputs del motor</h4>
+      <ul>
+        <li><strong>Documentos personales:</strong> persiste el recibo generado, firmado por el colaborador.</li>
+        <li><strong>Firma electrónica:</strong> firma del recibo según Resolución 1455/2011.</li>
+        <li><strong>Notificaciones push:</strong> aviso al colaborador "tu recibo está listo".</li>
+        <li><strong>API pública:</strong> permite a clientes integrar el motor con sus sistemas internos (futuro).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Lo que construimos · servicios nuevos del MVP</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 28%;">Servicio</th>
+        <th>Responsabilidad</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Servicio de Configuración de Reglas</strong></td>
+        <td>Administra reglas de CCT (data versionada, mantenida por Humand) + reglas Fuera de Convenio (configurables por el cliente) + conceptos custom (bonos, adicionales por zona). Versionado: cada cambio queda con fecha de vigencia.</td>
+      </tr>
+      <tr>
+        <td><strong>Servicio de Novedades</strong></td>
+        <td>Normaliza inputs de los módulos existentes en un formato común que el motor entiende. Gestiona excepciones (cuando una novedad no llega automáticamente y hay que cargarla manualmente).</td>
+      </tr>
+      <tr>
+        <td><strong>Motor de Cálculo</strong></td>
+        <td>Aplica reglas del CCT a las novedades del empleado. Calcula conceptos remunerativos, no remunerativos, aportes, contribuciones. Sub-componente impositivo: cálculo de Ganancias 4ta categoría con acumulado anual (lee del Histórico).</td>
+      </tr>
+      <tr>
+        <td><strong>Servicio de Recibos</strong></td>
+        <td>Genera el recibo en PDF estructurado. Persiste el documento. Coordina con Documentos personales para distribución al colaborador.</td>
+      </tr>
+      <tr>
+        <td><strong>Servicio de Obligaciones</strong></td>
+        <td>Genera F.931 para ARCA, Libro de Sueldos Digital, archivo bancario. Lleva el control de presentaciones y respuestas de organismos.</td>
+      </tr>
+      <tr>
+        <td><strong>Servicio de Histórico (Auditoría)</strong></td>
+        <td>Snapshot inmutable por período: qué reglas se aplicaron, qué conceptos se calcularon, qué resultado dio. Necesario para auditorías legales y para el cálculo de Ganancias acumuladas.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Sistemas externos</h3>
+  <ul>
+    <li><strong>ARCA</strong> — Web Service para SIRADIG (consulta de F.572) + presentación de F.931 + LSD.</li>
+    <li><strong>Bancos</strong> — archivo de acreditación en el formato del banco del cliente (Galicia, Santander, BBVA, Macro, Nación tienen formatos distintos).</li>
+    <li><strong>Obras Sociales</strong> — declaraciones de aportes y contribuciones.</li>
+    <li><strong>Sindicatos / ART</strong> — declaraciones específicas según convenio aplicable.</li>
+  </ul>
+
+  <h3>Cómo extiende Humand · principio de diseño</h3>
+  <p>El módulo NO inventa estructuras nuevas — extiende las existentes. Ejemplos concretos:</p>
+  <ul>
+    <li>Los datos laborales del colaborador NO viven en una tabla aparte del módulo Payroll. Viven como una pestaña nueva de <strong>Usuarios</strong>: "Datos laborales". Sigue el patrón de pestañas (General, Segmentación, Permisos) que Humand ya tiene.</li>
+    <li>El recibo NO se distribuye en un módulo nuevo. Se persiste en <strong>Documentos personales</strong> que ya existe.</li>
+    <li>El aviso al colaborador usa el sistema de <strong>notificaciones push</strong> que ya está en producción.</li>
+    <li>Las consultas explicadas del recibo (nice to have) usan <strong>Sammy IA</strong>, asistente que ya existe en Humand.</li>
+  </ul>
+  <div class="quote">"El colaborador no ve un módulo nuevo. Ve el mismo Documentos personales de siempre, ahora con más cosas adentro."</div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 10 · ROADMAP -->
+<!-- ====================================================================== -->
+<section class="section" id="roadmap">
+  <div class="section-num">10 · Plan temporal</div>
+  <h2 class="section-title">Roadmap y dependencias</h2>
+  <p class="section-subtitle">6 meses al primer cliente liquidando en producción. Cuatro equipos internos de Humand involucrados, más dependencias externas (ARCA, bancos). El supuesto crítico: alineación cross-team explícita en mes 1.</p>
+
+  <h3>Cronograma por mes</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 14%;">Mes</th>
+        <th style="width: 28%;">Hito</th>
+        <th>Detalle</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Mes 1</strong></td>
+        <td>Discovery + arquitectura</td>
+        <td>Validación con 3-5 clientes friends &amp; family. Definición de contratos de API con equipos cross. Alineación de OKRs cross-team con leadership. Inicio de gestión con ARCA y bancos en paralelo.</td>
+      </tr>
+      <tr>
+        <td><strong>Mes 2</strong></td>
+        <td>Inicio construcción</td>
+        <td>Equipo Payroll arranca motor de cálculo. Equipo Usuarios arranca pestaña Datos laborales. Equipo Asistencia y Vacaciones empiezan a exponer APIs.</td>
+      </tr>
+      <tr>
+        <td><strong>Mes 3</strong></td>
+        <td>Build core en paralelo</td>
+        <td>Motor en desarrollo. APIs de Usuarios, Asistencia y Vacaciones listas. Integración inicial entre módulos. Prototipo navegable interno.</td>
+      </tr>
+      <tr>
+        <td><strong>Mes 4</strong></td>
+        <td>Cierre del motor + obligaciones</td>
+        <td>Motor completo (CCT + FC + Ganancias). Servicio de Obligaciones (F.931, LSD, archivo bancario). Equipo Documentos integra persistencia del recibo. Autorización ARCA conseguida.</td>
+      </tr>
+      <tr>
+        <td><strong>Mes 5</strong></td>
+        <td>Piloto paralelo</td>
+        <td>1 cliente F&amp;F liquida en paralelo: con su sistema actual + con Humand simultáneamente. Comparación recibo a recibo. Si difieren más del 0,5%, no se pasa a producción.</td>
+      </tr>
+      <tr>
+        <td><strong>Mes 6</strong></td>
+        <td>Producción controlada</td>
+        <td>2-3 clientes F&amp;F liquidando en producción. Soporte intensivo del equipo Payroll. Iteración rápida sobre bugs y feedback. Capacitación a Customer Success.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Equipos involucrados</h3>
+  <ul>
+    <li><strong>Equipo Payroll (nuevo):</strong> 1 PM + 2-3 backend + 1-2 frontend + 1 QA + 1 contador laboral (interno o consultor).</li>
+    <li><strong>Equipo Usuarios:</strong> suma pestaña "Datos laborales" en mes 2-3.</li>
+    <li><strong>Equipo Asistencia:</strong> expone API de novedades en mes 2-3.</li>
+    <li><strong>Equipo Vacaciones y Permisos:</strong> expone API de solicitudes aprobadas en mes 2-3.</li>
+    <li><strong>Equipo Documentos:</strong> integra persistencia del recibo y firma en mes 4-5.</li>
+  </ul>
+
+  <h3>Dependencias críticas</h3>
+
+  <h4>Internas (otros equipos de Humand)</h4>
+  <ul>
+    <li>Las APIs de Usuarios, Asistencia y Vacaciones tienen que estar listas antes de mes 4 — es cuando el motor empieza a integrarse de punta a punta.</li>
+    <li>El equipo de Documentos tiene que aceptar recibos antes del piloto en mes 5.</li>
+    <li><strong>Mitigación:</strong> alineación cross-team explícita en mes 1. OKR conjunto con leadership. Si un equipo cross no puede priorizar lo solicitado, opción de embedded engineer del equipo Payroll.</li>
+  </ul>
+
+  <h4>Externas (terceros)</h4>
+  <ul>
+    <li><strong>ARCA · autorización SIRADIG:</strong> proceso formal de homologación que puede durar 4-8 semanas. Por eso arranca en mes 1 en paralelo. <strong>Plan B:</strong> si se atrasa, el cliente carga manualmente los datos del SIRADIG en su perfil de Humand. Es duplicación temporal pero el módulo sale a producción. La integración API queda como mejora del primer release post-MVP.</li>
+    <li><strong>Bancos · formatos de archivo:</strong> obtener especificaciones técnicas de cada banco (Galicia, Santander, BBVA, Macro, Nación). Validación de archivos generados con un cliente real.</li>
+  </ul>
+
+  <h3>Por qué 6 meses</h3>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Si fueran 3 meses</div>
+      <p>Payroll requiere maduración. El motor necesita testeo en escenarios reales antes de liquidar dinero. Salir antes con un producto a medias destruye confianza — y en payroll, recuperarla es muy caro.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Si fueran 12 meses</div>
+      <p>Pierde la ventana competitiva (Buk profundiza en AR). Un PM que pide 12 meses de runway para un MVP suena a sobre-engineering. La presión de tiempo fuerza priorización.</p>
+    </div>
+    <div class="card primary">
+      <div class="card-title">Por qué 6</div>
+      <p>Balance entre hacer las cosas bien y no perder oportunidad. Es el horizonte donde compliance se puede testear seriamente y aún así tenemos clientes liquidando antes de fin de año.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 11 · MÉTRICAS -->
+<!-- ====================================================================== -->
+<section class="section" id="metricas">
+  <div class="section-num">11 · Cómo medimos éxito</div>
+  <h2 class="section-title">Métricas de éxito</h2>
+  <p class="section-subtitle">Tres métricas norte (las que pondría en el dashboard del PM) más métricas de soporte (las que uso para diagnosticar cuando una norte está mal). Calibradas para etapa cero — friends &amp; family de pocos clientes — no para producto masivo.</p>
+
+  <h3>Las tres métricas norte</h3>
+
+  <div class="card primary">
+    <div class="card-title"><div class="card-num">1</div>Adoption rate · valida la apuesta de Humand</div>
+    <p style="font-size: 13px;"><strong>Definición:</strong> % de clientes Humand que activan Payroll en el período.</p>
+    <p style="font-size: 13px;"><strong>Cálculo:</strong> <code>clientes_con_payroll_activo / clientes_humand_activos × 100</code></p>
+    <p style="font-size: 13px;"><strong>Cadencia:</strong> mensual / trimestral.</p>
+    <p style="font-size: 13px;"><strong>Objetivo año 1:</strong> 15% de la base instalada de Humand activa Payroll. Validar contra benchmark de otros módulos cuando se lanzaron.</p>
+    <p style="font-size: 13px;"><strong>Por qué esta y no otra:</strong> mide si la apuesta estratégica de invertir en payroll funciona. Si los clientes que ya tienen Humand no activan Payroll, la tesis del producto está mal — no el motor.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-num">2</div>Retention M3 · valida que se incorporó a la operatoria</div>
+    <p style="font-size: 13px;"><strong>Definición:</strong> % de clientes activados en mes 0 que liquidan productivamente en mes 3.</p>
+    <p style="font-size: 13px;"><strong>Cálculo:</strong> <code>clientes_que_liquidaron_M0_y_M3 / clientes_que_activaron_en_M0 × 100</code></p>
+    <p style="font-size: 13px;"><strong>Cadencia:</strong> trimestral. Cohort table por mes de activación.</p>
+    <p style="font-size: 13px;"><strong>Objetivo:</strong> 70% al año del lanzamiento.</p>
+    <p style="font-size: 13px;"><strong>Por qué "M3" y no "M1":</strong> payroll es mensual. Un cliente que liquidó solo el primer mes todavía no demostró que lo va a usar. Tres meses consecutivos es la primera evidencia sólida de que entró en su operatoria.</p>
+    <p style="font-size: 13px;"><strong>Definición de "uso":</strong> cerrar una liquidación productiva (no piloto). Es la acción crítica del módulo.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-num">3</div>First Pass Yield · valida la calidad del motor</div>
+    <p style="font-size: 13px;"><strong>Definición:</strong> % de recibos generados que no requirieron reproceso.</p>
+    <p style="font-size: 13px;"><strong>Cálculo:</strong> <code>recibos_sin_reproceso / total_recibos_generados × 100</code></p>
+    <p style="font-size: 13px;"><strong>Cadencia:</strong> mensual.</p>
+    <p style="font-size: 13px;"><strong>Objetivo:</strong> 99,5% mínimo.</p>
+    <p style="font-size: 13px;"><strong>Por qué FPY y no error rate genérico:</strong> el reproceso es donde está el costo real del cliente y nuestro. Un recibo correcto desde el primer cálculo es ahorro de tiempo, ahorro de tickets, no requiere comunicación al colaborador. FPY es la métrica que captura todo eso de una.</p>
+  </div>
+
+  <h3>Métricas de soporte</h3>
+  <p>No están en el dashboard principal del PM. Se usan para diagnosticar cuando una de las 3 norte está mal.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 28%;">Métrica</th>
+        <th style="width: 36%;">Definición</th>
+        <th>Cuándo se usa</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>F.931 aceptados al primer intento</strong></td>
+        <td><code>F.931_aceptados_intento_1 / total_F.931_presentados</code></td>
+        <td>Salud técnica del motor en su output más crítico (compliance ARCA).</td>
+      </tr>
+      <tr>
+        <td><strong>Issue rate</strong></td>
+        <td>Tickets abiertos del módulo Payroll / total de tickets de Humand</td>
+        <td>Mide cuánto pesa Payroll en el costo de soporte.</td>
+      </tr>
+      <tr>
+        <td><strong>Err rate técnico</strong></td>
+        <td>Sesiones con al menos un error 5xx / total de sesiones</td>
+        <td>Salud de la infraestructura. Sentry / Datadog.</td>
+      </tr>
+      <tr>
+        <td><strong>Err rate UX</strong></td>
+        <td>Pantallas de error mostradas al usuario, abandono en flujos.</td>
+        <td>Mide si los errores son percibidos por el usuario y bloquean el flujo.</td>
+      </tr>
+      <tr>
+        <td><strong>NPS del módulo</strong></td>
+        <td>NPS específico del módulo Payroll, no diluido por NPS general de Humand.</td>
+        <td>Métrica de soporte. Se complementa con NPS conversado en entrevistas con clientes.</td>
+      </tr>
+      <tr>
+        <td><strong>% consultas con Sammy IA por recibo</strong></td>
+        <td>Consultas hechas / recibos generados</td>
+        <td>Para evaluar si Sammy IA se gradúa de "nice to have" a "Must" en release 2.</td>
+      </tr>
+      <tr>
+        <td><strong>Conversion rate</strong></td>
+        <td>Clientes nuevos de Humand que contratan Payroll desde el inicio / total clientes nuevos.</td>
+        <td>Mide si Payroll se convierte en feature de adquisición (release 2-3).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Cómo medimos experiencia · calibrado al contexto</h3>
+  <p>En productos masivos (Mercado Pago, Spotify), los <strong>funnels y A/B tests</strong> son el método. En payroll B2B con 5 clientes friends &amp; family, esos métodos no aplican: no hay volumen estadísticamente significativo. La experiencia se mide con:</p>
+  <ul>
+    <li><strong>Investigación cualitativa directa:</strong> entrevistas mensuales con liquidadores, observación de cierres reales en cliente.</li>
+    <li><strong>Métricas de fricción operativa:</strong> tickets de soporte clasificados por flujo, errores recurrentes.</li>
+    <li><strong>NPS conversado:</strong> no solo el número, el "por qué" detrás de la respuesta.</li>
+    <li><strong>Tracking liviano de eventos clave:</strong> errores, retentos, abandono de flujos críticos.</li>
+  </ul>
+  <p>Cuando escalemos a 30+ clientes, sumamos behavioral analytics serio (Mixpanel/Amplitude). <strong>El método se elige según la etapa, no por receta.</strong></p>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 12 · ANEXOS -->
+<!-- ====================================================================== -->
+<section class="section" id="anexos">
+  <div class="section-num">12 · Anexos</div>
+  <h2 class="section-title">Anexos y fuentes</h2>
+  <p class="section-subtitle">Material de referencia, fuentes citadas, glosario.</p>
+
+  <h3>Glosario</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 26%;">Término</th>
+        <th>Significado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>CCT</strong></td><td>Convenio Colectivo de Trabajo. Acuerdo homologado entre sindicato y cámara empresaria que regula la relación laboral en un sector.</td></tr>
+      <tr><td><strong>CCT 130/75</strong></td><td>Convenio Colectivo de Empleados de Comercio. El más grande de Argentina, ~1,2 M trabajadores.</td></tr>
+      <tr><td><strong>FC · Fuera de Convenio</strong></td><td>Trabajadores no comprendidos en CCT (típicamente directivos, gerentes). La empresa pacta condiciones directamente.</td></tr>
+      <tr><td><strong>F.931</strong></td><td>Declaración jurada mensual a ARCA con aportes y contribuciones a la seguridad social.</td></tr>
+      <tr><td><strong>F.572 / SIRADIG</strong></td><td>Sistema de ARCA donde el empleado declara sus deducciones para el cálculo del Impuesto a las Ganancias 4ta categoría.</td></tr>
+      <tr><td><strong>LSD</strong></td><td>Libro de Sueldos Digital. Reemplaza al libro físico del Art. 52 LCT.</td></tr>
+      <tr><td><strong>SAC</strong></td><td>Sueldo Anual Complementario. Aguinaldo en dos cuotas (junio y diciembre), Ley 23.041.</td></tr>
+      <tr><td><strong>ARCA</strong></td><td>Agencia de Recaudación y Control Aduanero (anteriormente AFIP).</td></tr>
+      <tr><td><strong>ART</strong></td><td>Aseguradora de Riesgos del Trabajo. Cobertura por accidentes y enfermedades profesionales (Ley 24.557).</td></tr>
+      <tr><td><strong>Ganancias 4ta cat</strong></td><td>Impuesto a las Ganancias sobre rentas del trabajo personal en relación de dependencia.</td></tr>
+      <tr><td><strong>Comunidad (Humand)</strong></td><td>Espacio que representa a una empresa cliente dentro de la plataforma Humand.</td></tr>
+      <tr><td><strong>Sammy IA</strong></td><td>Asistente de IA propio de Humand.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Fuentes citadas</h3>
+  <ul>
+    <li><strong>SIPA 2025</strong> · empleo privado registrado. Sistema Integrado Previsional Argentino.</li>
+    <li><strong>FAECYS</strong> · Federación Argentina de Empleados de Comercio y Servicios. Cantidad de afiliados Comercio (1,2 M).</li>
+    <li><strong>CEPA</strong> · Centro de Economía Política Argentina. Distribución sectorial del empleo.</li>
+    <li><strong>Superintendencia de Servicios de Salud</strong> · titulares de obra social como proxy de afiliados sindicales.</li>
+    <li><strong>Chequeado · datos sobre sindicalización en Argentina</strong> · 35% del empleo privado, 39% total.</li>
+    <li><strong>UOM oficial · UOCRA oficial</strong> · cantidad de afiliados.</li>
+    <li><strong>ARCA</strong> · régimen sancionatorio (Ley 11.683, RG 4003).</li>
+    <li><strong>Ministerio de Trabajo de la Nación</strong> · Resolución 1455/2011 (firma electrónica de recibos).</li>
+    <li><strong>Visma · TuRecibo</strong> · sitio oficial latam.visma.com, App Store, Google Play, Visma Community.</li>
+    <li><strong>Buk · Factorial · Bejerman · Runa · Gusto · Deel</strong> · sitios oficiales y reseñas en G2 / Capterra.</li>
+    <li><strong>Datos sobre Humand</strong> · humand.co, El Cronista, Infobae (Serie A USD 66M, 1.500 clientes, presencia en 51 países).</li>
+    <li><strong>Entrevista cualitativa</strong> · directora de Adm. y Finanzas, Industrias Juan F. Secco SA.</li>
+  </ul>
+
+  <h3>Frases clave defendidas en este documento</h3>
+  <ul>
+    <li><em>"Otros sistemas calculan tu liquidación. Humand la deja casi calculada antes de que la pidas."</em></li>
+    <li><em>"Con un solo CCT cubrimos el 19% del empleo privado registrado del país — 1,2 millones de trabajadores."</em></li>
+    <li><em>"Comercio + FC ≈ 45% del empleo privado total."</em></li>
+    <li><em>"TuRecibo distribuye recibos. Humand puede generarlos."</em></li>
+    <li><em>"Las empresas pagan por compliance; aguantan UX vieja porque no había opción."</em></li>
+    <li><em>"6 meses al primer cliente liquidando. Menos pone en riesgo el compliance; más pierde ventana competitiva."</em></li>
+    <li><em>"El colaborador no ve un módulo nuevo — ve el mismo Documentos personales de siempre."</em></li>
+    <li><em>"Empezamos por profundidad, escalamos por ancho."</em></li>
+    <li><em>"En payroll, lo que el motor calcula y lo que el motor presenta a los organismos no son dos cosas distintas. La obligación legal define el output del producto."</em></li>
+  </ul>
+
+  <h3>Sobre este documento</h3>
+  <p>Este documento consolida el trabajo del proyecto. Está pensado para ser leído de forma independiente o como complemento de la presentación oral. Los datos citados son verificables públicamente o provienen de entrevistas con referentes del sector. Las decisiones tomadas se distinguen explícitamente de los supuestos asumidos, para que cualquier punto pueda ser cuestionado o validado.</p>
+
+</section>
+
+<div class="footer">
+  Módulo de Payroll dentro de Humand · Documento del proyecto · Esteban Román Calvo · 30 de abril de 2026
+</div>
+
+</div>
+
+</body>
+</html>
